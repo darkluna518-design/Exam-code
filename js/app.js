@@ -3,6 +3,36 @@
   const $ = id => document.getElementById(id);
   let t = LP.i18n.en;
 
+  /* ---------- remember the last inputs between visits ---------- */
+  const STORAGE_KEY = "leadPredictor:v1";
+  const FIELDS = ["language", "currency", "start", "end", "revenue", "aov"];
+  const SLIDERS = ["leadRate", "prospectRate"];
+
+  function loadState() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { return; }
+    if (!saved || typeof saved !== "object") return;
+    FIELDS.forEach(id => {
+      const el = $(id);
+      if (typeof saved[id] !== "string") return;
+      if (el.tagName === "SELECT" && ![...el.options].some(o => o.value === saved[id])) return;
+      el.value = saved[id];
+    });
+    SLIDERS.forEach(id => {
+      const v = +saved[id];
+      if (v >= 1 && v <= 100) $(id).dataset.value = v;
+    });
+  }
+
+  function saveState() {
+    const state = {};
+    FIELDS.forEach(id => state[id] = $(id).value);
+    SLIDERS.forEach(id => state[id] = +$(id).dataset.value);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage disabled */ }
+  }
+
+  loadState();
+
   const chart = LP.createChart({ svg: $("chart"), tip: $("tooltip"), wrap: $("chartWrap") });
 
   function readInputs() {
@@ -35,6 +65,7 @@
     const m = LP.funnel(readInputs());
     renderStats(m);
     chart.draw(m, t);
+    saveState();
   }
 
   function applyLanguage() {
@@ -57,13 +88,16 @@
   ready = true;
 
   ["revenue", "aov", "start", "end"].forEach(id => $(id).addEventListener("input", render));
-  $("currency").addEventListener("change", () => {
+  function applyCurrency() {
     document.querySelectorAll(".cur").forEach(s => s.textContent = $("currency").value);
-  });
+    saveState();
+  }
+  $("currency").addEventListener("change", applyCurrency);
   $("language").addEventListener("change", applyLanguage);
 
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 80); });
 
-  render();
+  applyCurrency();
+  applyLanguage(); // also renders
 })();
