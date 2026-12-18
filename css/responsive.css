@@ -1,0 +1,36 @@
+/* ---------- Responsive: below the 1234px reference width the layout stacks ---------- */
+@media (max-width: 1233px) {
+  html { height: auto; }
+  body { min-width: 0; min-height: 100vh; height: auto; display: block; padding: 20px 16px 32px; background-attachment: scroll; }
+  .app { width: auto; height: auto; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .logo, .panel { position: relative; left: auto; top: auto; }
+  .logo { order: 0; margin-bottom: 4px; }
+  .sidebar { order: 1; width: auto; height: auto; padding: 20px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px 20px; }
+  .slider-panel { order: 2; width: auto; height: auto; padding: 20px 20px 16px; }
+  .chart-panel { order: 3; width: auto; height: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+  .field[class*="f-"] { margin-top: 0; }
+  .control { width: 100%; }
+
+  .stats { position: static; width: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; order: -1; }
+  .stat { margin-bottom: 0; }
+  .chart-wrap { position: relative; width: 100%; height: 360px; }
+
+  .slider-row { position: static; }
+  .slider-row + .slider-row { margin-top: 16px; }
+  .range { margin-left: 8px; margin-right: 8px; }
+}
+@media (max-width: 759px) {
+  .stats { grid-template-columns: 1fr; gap: 12px; }
+  .stat { height: auto; padding-bottom: 16px; }
+}
+@media (max-width: 599px) {
+  body { padding: 16px 12px 28px; }
+  .logo { font-size: 28px; }
+  .logo-icon { width: 32px; height: 32px; }
+  .sidebar { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .slider-panel, .chart-panel { padding: 16px; }
+  .chart-wrap { height: 300px; }
+  .control.select select, .control.date input, .control.money input { font-size: 16px; } /* stops iOS zoom on focus */
+  .control.date .date-text { font-size: 16px; }
+}
