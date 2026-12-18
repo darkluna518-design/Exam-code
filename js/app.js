@@ -59,9 +59,25 @@
     $("barC").style.width = (m.prospects ? (m.customers / m.prospects) * 100 : 0) + "%";
   }
 
+  /* Flag an end date on or before the start date instead of silently treating it as one month. */
+  function validateDates() {
+    const start = $("start").value, end = $("end"), err = $("endError");
+    if (start) {
+      const next = new Date(start + "T00:00:00Z");
+      next.setUTCDate(next.getUTCDate() + 1);
+      end.min = next.toISOString().slice(0, 10);
+    }
+    const ok = LP.isValidRange(start, end.value);
+    end.parentElement.classList.toggle("invalid", !ok);
+    end.setAttribute("aria-invalid", String(!ok));
+    err.textContent = t.endBeforeStart;
+    err.hidden = ok;
+  }
+
   function render() {
     $("startText").textContent = LP.fmtDate($("start").value);
     $("endText").textContent = LP.fmtDate($("end").value);
+    validateDates();
     const m = LP.funnel(readInputs());
     renderStats(m);
     chart.draw(m, t);

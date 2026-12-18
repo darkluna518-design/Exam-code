@@ -11,6 +11,7 @@
   .chart-panel { order: 3; width: auto; height: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
   .field[class*="f-"] { margin-top: 0; }
   .control { width: 100%; }
+  .field-error { position: static; }
 
   .stats { position: static; width: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; order: -1; }
   .stat { margin-bottom: 0; }
