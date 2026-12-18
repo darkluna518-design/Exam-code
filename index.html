@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadPredictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c-prospects: #656e7d;
+    --c-leads: #80899a;
+    --c-customers: #b7bdc9;
+    --track: #4a5666;
+    --border: #2a3547;
+    --input-bg: #2a3344;
+    --input-border: #4a5666;
+    --text: #e7eaef;
+    --ui-font: "Segoe UI", "Open Sans", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  html { background: #172031; }
+  body {
+    min-width: 1234px;
+    min-height: 758px;
+    font-family: var(--ui-font);
+    color: var(--text);
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 62%, #1c2536 0%, rgba(28,37,54,0) 100%),
+      linear-gradient(160deg, #131a2a 0%, #182133 45%, #172031 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app {
+    position: relative;
+    width: 1234px;
+    height: 758px;
+    flex: none;
+  }
+
+  /* ---------- Logo ---------- */
+  .logo {
+    position: absolute;
+    left: 12px;
+    top: 32px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    font-family: "Montserrat", var(--ui-font);
+    font-size: 33px;
+    line-height: 36px;
+    letter-spacing: -0.6px;
+    user-select: none;
+  }
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: #c4ccd7;
+    display: grid;
+    place-items: center;
+    margin-right: 7px;
+  }
+  .logo .lead { color: #526377; font-weight: 700; }
+  .logo .predictor { color: #c2cad5; font-weight: 500; margin-left: 2px; }
+
+  /* ---------- Panels ---------- */
+  .panel {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #1a2334 0%, #1f2839 100%);
+    box-shadow: 0 4px 18px rgba(0,0,0,.18);
+  }
+  .sidebar { left: 11px; top: 90px; width: 295px; height: 622px; padding: 24px 24px 0 24px; }
+  .chart-panel { left: 330px; top: 31px; width: 885px; height: 466px; background: linear-gradient(180deg, #1a2334 0%, #1e2738 100%); }
+  .slider-panel { left: 330px; top: 520px; width: 885px; height: 223px; background: linear-gradient(180deg, #1e2738 0%, #1d2637 100%); }
+
+  /* ---------- Form ---------- */
+  .field { position: relative; }
+  .field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: #e2e6ec;
+    height: 20px;
+    margin-top: 0;
+  }
+  .control {
+    position: relative;
+    width: 245px;
+    margin-top: 8px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: var(--input-bg);
+  }
+  .control select,
+  .control input {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #eef1f5;
+    font-family: var(--ui-font);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .control:focus-within { border-color: #8c96a8; }
+  .control.select { height: 46px; }
+  .control.select select { font-size: 16px; padding: 0 40px 0 16px; cursor: pointer; }
+  .control.select.flag select { padding-left: 44px; }
+  .control.select option { background: #2a3344; color: #eef1f5; }
+  .control .flag-img {
+    position: absolute; left: 16px; top: 17px; width: 21px; height: 11px; pointer-events: none;
+    border-radius: 1px;
+  }
+  .control .chev {
+    position: absolute; right: 13px; top: 14px; pointer-events: none;
+  }
+  .control.date { height: 42px; }
+  .control.date input { font-size: 14px; padding: 0 12px 0 12px; color-scheme: dark; }
+  .control.date input::-webkit-calendar-picker-indicator {
+    opacity: 1; cursor: pointer; width: 14px; height: 14px; margin-right: 2px;
+    filter: brightness(1.6);
+  }
+  .control.date input::-webkit-datetime-edit { opacity: 0; }
+  .control.date .date-text {
+    position: absolute; left: 12px; top: 0; line-height: 40px; font-size: 14px; color: #eef1f5; pointer-events: none;
+  }
+  .control.money { height: 42px; display: flex; align-items: center; }
+  .control.money .cur { color: #6b7686; font-size: 15px; padding-left: 16px; width: 33px; flex: none; }
+  .control.money input { font-size: 14px; padding: 0 12px 0 0; }
+  .control.money input::-webkit-outer-spin-button,
+  .control.money input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .control.money input[type=number] { -moz-appearance: textfield; }
+
+  /* vertical rhythm measured from the reference */
+  .f-lang  { margin-top: 0; }
+  .f-cur   { margin-top: 24px; }
+  .f-start { margin-top: 24px; }
+  .f-end   { margin-top: 32px; }
+  .f-rev   { margin-top: 32px; }
+  .f-aov   { margin-top: 24px; }
+
+  /* ---------- Chart ---------- */
+  .chart-wrap { position: absolute; left: 0; top: 0; width: 580px; height: 466px; }
+  #chart { position: absolute; left: 0; top: 0; overflow: visible; }
+  #chart text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #e5e7eb; }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #656e7d;
+    border: 1px solid #b7bdc9;
+    color: #f3f4f6;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    line-height: 13px;
+    padding: 7px 7px 7px 7px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .12s;
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip::before, .tooltip::after {
+    content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+    border-style: solid;
+  }
+  .tooltip::before { left: -7px; border-width: 6px 7px 6px 0; border-color: transparent #b7bdc9 transparent transparent; }
+  .tooltip::after  { left: -5px; border-width: 5px 6px 5px 0; border-color: transparent #656e7d transparent transparent; }
+
+  /* ---------- Stat cards ---------- */
+  .stats { position: absolute; left: 589px; top: 24px; width: 270px; }
+  .stat {
+    position: relative;
+    height: 128px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    padding: 16px 16px 0 16px;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 55% 75% at 42% 55%, rgba(255,255,255,.085), rgba(255,255,255,0) 100%);
+    pointer-events: none;
+  }
+  .stat.prospects { background: var(--c-prospects); }
+  .stat.leads { background: var(--c-leads); }
+  .stat.customers { background: var(--c-customers); }
+  .stat-head { position: relative; display: flex; align-items: center; height: 28px; }
+  .stat-icon {
+    width: 28px; height: 28px; border-radius: 4px;
+    background: rgba(40,50,66,.32);
+    display: grid; place-items: center; flex: none;
+  }
+  .stat-name { margin-left: 8px; font-size: 20px; color: #111827; font-weight: 400; letter-spacing: .1px; }
+  .stat-pct { margin-left: auto; font-size: 17px; font-weight: 700; color: #f6f7f9; }
+  .stat-val {
+    position: relative;
+    margin-top: 5px;
+    height: 44px;
+    font-size: 37px; line-height: 44px; font-weight: 700; color: #f6f7f9;
+    text-shadow: 0 2px 4px rgba(0,0,0,.28);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-bar { position: relative; margin-top: 7px; height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
+  .stat-bar > div { height: 100%; border-radius: 6px; background: #fff; transition: width .3s ease; }
+
+  /* ---------- Sliders ---------- */
+  .slider-row { position: absolute; left: 24px; right: 32px; }
+  .slider-row.r1 { top: 25px; }
+  .slider-row.r2 { top: 119px; }
+  .slider-row label { display: block; font-size: 14px; font-weight: 600; line-height: 20px; color: #e2e6ec; }
+  .range {
+    position: relative; margin: 12px 0 0 8px; height: 14px; border-radius: 7px; background: var(--track);
+    cursor: pointer; touch-action: none; outline: none;
+  }
+  .range .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--c-customers); }
+  .range .knob {
+    position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+    border-radius: 50%; background: #fff; border: 4px solid var(--c-customers);
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .range:focus-visible .knob { box-shadow: 0 0 0 3px rgba(183,189,201,.35); }
+  .slider-val { text-align: right; font-size: 13px; line-height: 16px; margin-top: 4px; color: #dfe3e9; }
+
+  /* ---------- Responsive: below the 1234px reference width the layout stacks ---------- */
+  @media (max-width: 1233px) {
+    html { height: auto; }
+    body { min-width: 0; min-height: 100vh; height: auto; display: block; padding: 20px 16px 32px; background-attachment: scroll; }
+    .app { width: auto; height: auto; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .logo, .panel { position: relative; left: auto; top: auto; }
+    .logo { order: 0; margin-bottom: 4px; }
+    .sidebar { order: 1; width: auto; height: auto; padding: 20px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px 20px; }
+    .slider-panel { order: 2; width: auto; height: auto; padding: 20px 20px 16px; }
+    .chart-panel { order: 3; width: auto; height: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    .field[class*="f-"] { margin-top: 0; }
+    .control { width: 100%; }
+
+    .stats { position: static; width: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; order: -1; }
+    .stat { margin-bottom: 0; }
+    .chart-wrap { position: relative; width: 100%; height: 360px; }
+
+    .slider-row { position: static; }
+    .slider-row + .slider-row { margin-top: 16px; }
+    .range { margin-left: 8px; margin-right: 8px; }
+  }
+  @media (max-width: 759px) {
+    .stats { grid-template-columns: 1fr; gap: 12px; }
+    .stat { height: auto; padding-bottom: 16px; }
+  }
+  @media (max-width: 599px) {
+    body { padding: 16px 12px 28px; }
+    .logo { font-size: 28px; }
+    .logo-icon { width: 32px; height: 32px; }
+    .sidebar { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+    .slider-panel, .chart-panel { padding: 16px; }
+    .chart-wrap { height: 300px; }
+    .control.select select, .control.date input, .control.money input { font-size: 16px; } /* stops iOS zoom on focus */
+    .control.date .date-text { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true">
+        <path d="M2 2.5 Q2 1 3.5 1 H22.5 Q24 1 24 2.5 V6 Q24 7 23.2 7.8 L16 14.2 V22 Q16 23.2 14.9 22.8 L10.9 21 Q10 20.6 10 19.6 V14.2 L2.8 7.8 Q2 7 2 6 Z" fill="#526175"/>
+        <rect x="2" y="1" width="22" height="5.4" rx="1.4" fill="#526175"/>
+      </svg>
+    </div>
+    <span class="lead">Lead</span><span class="predictor">Predictor</span>
+  </div>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="panel sidebar">
+    <div class="field f-lang">
+      <label for="language">Language</label>
+      <div class="control select flag">
+        <svg class="flag-img" viewBox="0 0 21 11" aria-hidden="true">
+          <rect width="21" height="11" fill="#e8eaed"/>
+          <g fill="#d9555f"><rect y="0" width="21" height="1.3"/><rect y="2.4" width="21" height="1.3"/><rect y="4.8" width="21" height="1.3"/><rect y="7.2" width="21" height="1.3"/><rect y="9.7" width="21" height="1.3"/></g>
+          <rect width="9" height="6" fill="#4a64a8"/>
+        </svg>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+        </select>
+        <svg class="chev" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M1.5 5.5 5 2l3.5 3.5M1.5 10.5 5 14l3.5-3.5" fill="none" stroke="#c9ced6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <div class="field f-cur">
+      <label for="currency">Currency</label>
+      <div class="control select">
+        <select id="currency">
+          <option value="$">$ US Dollar</option>
+          <option value="€">€ Euro</option>
+          <option value="£">£ British Pound</option>
+          <option value="¥">¥ Japanese Yen</option>
+        </select>
+        <svg class="chev" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M1.5 5.5 5 2l3.5 3.5M1.5 10.5 5 14l3.5-3.5" fill="none" stroke="#c9ced6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <div class="field f-start">
+      <label for="start">Campaign Start</label>
+      <div class="control date"><span class="date-text" id="startText"></span><input id="start" type="date" value="2026-05-08"></div>
+    </div>
+
+    <div class="field f-end">
+      <label for="end">Campaign End</label>
+      <div class="control date"><span class="date-text" id="endText"></span><input id="end" type="date" value="2026-11-04"></div>
+    </div>
+
+    <div class="field f-rev">
+      <label for="revenue">Total Revenue</label>
+      <div class="control money"><span class="cur">$</span><input id="revenue" type="number" min="0" value="10000"></div>
+    </div>
+
+    <div class="field f-aov">
+      <label for="aov">Avg. Order Value</label>
+      <div class="control money"><span class="cur">$</span><input id="aov" type="number" min="1" value="1000"></div>
+    </div>
+  </aside>
+
+  <!-- ===== Chart + stats ===== -->
+  <section class="panel chart-panel">
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" width="580" height="466"></svg>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat prospects">
+        <div class="stat-head">
+          <div class="stat-icon"><svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 2.2C1 1.5 1.5 1 2.2 1h3.6l1.6 1.6h6.4c.7 0 1.2.5 1.2 1.2V5H1z" fill="#eef0f3"/><path d="M1 5.8h14v6c0 .7-.5 1.2-1.2 1.2H2.2c-.7 0-1.2-.5-1.2-1.2z" fill="#eef0f3"/></svg></div>
+          <div class="stat-name">Prospects</div>
+          <div class="stat-pct" id="pctP">100%</div>
+        </div>
+        <div class="stat-val" id="valP">125</div>
+        <div class="stat-bar"><div id="barP" style="width:100%"></div></div>
+      </div>
+      <div class="stat leads">
+        <div class="stat-head">
+          <div class="stat-icon"><svg width="14" height="16" viewBox="0 0 14 16"><circle cx="7" cy="4.4" r="3.2" fill="#eef0f3"/><path d="M1 14.5c0-3.4 2.5-5.6 6-5.6s6 2.2 6 5.6c0 .5-.3.8-.8.8H1.8c-.5 0-.8-.3-.8-.8z" fill="#eef0f3"/></svg></div>
+          <div class="stat-name">Leads</div>
+          <div class="stat-pct" id="pctL">20%</div>
+        </div>
+        <div class="stat-val" id="valL">25</div>
+        <div class="stat-bar"><div id="barL" style="width:20%"></div></div>
+      </div>
+      <div class="stat customers">
+        <div class="stat-head">
+          <div class="stat-icon"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M4.5 1h9v4.6c0 2.6-1.9 4.5-4.5 4.5S4.5 8.2 4.5 5.6z" fill="#eef0f3"/><path d="M4.6 2.4H1.6v1.4c0 1.9 1.4 3.4 3.4 3.6M13.4 2.4h3v1.4c0 1.9-1.4 3.4-3.4 3.6" fill="none" stroke="#eef0f3" stroke-width="1.4"/><rect x="8" y="9.6" width="2" height="3" fill="#eef0f3"/><rect x="5" y="12.4" width="8" height="2.6" rx=".5" fill="#eef0f3"/></svg></div>
+          <div class="stat-name">Customers</div>
+          <div class="stat-pct" id="pctC">8%</div>
+        </div>
+        <div class="stat-val" id="valC">10</div>
+        <div class="stat-bar"><div id="barC" style="width:8%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Sliders ===== -->
+  <section class="panel slider-panel">
+    <div class="slider-row r1">
+      <label id="leadRateLbl">Lead Response Rate</label>
+      <div class="range" id="leadRate" role="slider" tabindex="0" aria-labelledby="leadRateLbl" aria-valuemin="1" aria-valuemax="100" data-value="40">
+        <div class="fill"></div><div class="knob"></div>
+      </div>
+      <div class="slider-val" id="leadRateVal">40.00%</div>
+    </div>
+    <div class="slider-row r2">
+      <label id="prospectRateLbl">Prospect Response Rate</label>
+      <div class="range" id="prospectRate" role="slider" tabindex="0" aria-labelledby="prospectRateLbl" aria-valuemin="1" aria-valuemax="100" data-value="20">
+        <div class="fill"></div><div class="knob"></div>
+      </div>
+      <div class="slider-val" id="prospectRateVal">20.00%</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const COLORS = { p: "#656e7d", l: "#80899a", c: "#b7bdc9" };
+
+  const i18n = {
+    en: { language:"Language", currency:"Currency", start:"Campaign Start", end:"Campaign End", revenue:"Total Revenue", aov:"Avg. Order Value",
+          prospects:"Prospects", leads:"Leads", customers:"Customers", leadRate:"Lead Response Rate", prospectRate:"Prospect Response Rate",
+          months:"Months", month:"Month", people:"people" },
+    es: { language:"Idioma", currency:"Moneda", start:"Inicio de campaña", end:"Fin de campaña", revenue:"Ingresos totales", aov:"Valor medio del pedido",
+          prospects:"Prospectos", leads:"Leads", customers:"Clientes", leadRate:"Tasa de respuesta de leads", prospectRate:"Tasa de respuesta de prospectos",
+          months:"Meses", month:"Mes", people:"personas" },
+    de: { language:"Sprache", currency:"Währung", start:"Kampagnenstart", end:"Kampagnenende", revenue:"Gesamtumsatz", aov:"Ø Bestellwert",
+          prospects:"Interessenten", leads:"Leads", customers:"Kunden", leadRate:"Lead-Antwortrate", prospectRate:"Interessenten-Antwortrate",
+          months:"Monate", month:"Monat", people:"Personen" },
+    fr: { language:"Langue", currency:"Devise", start:"Début de campagne", end:"Fin de campagne", revenue:"Chiffre d'affaires", aov:"Panier moyen",
+          prospects:"Prospects", leads:"Leads", customers:"Clients", leadRate:"Taux de réponse des leads", prospectRate:"Taux de réponse des prospects",
+          months:"Mois", month:"Mois", people:"personnes" }
+  };
+  let t = i18n.en;
+
+  /* ---------- custom sliders ---------- */
+  function makeSlider(el, valEl, onChange) {
+    const fill = el.querySelector(".fill"), knob = el.querySelector(".knob");
+    const set = v => {
+      v = Math.min(100, Math.max(1, v));
+      el.dataset.value = v;
+      el.setAttribute("aria-valuenow", v.toFixed(2));
+      fill.style.width = v + "%";
+      knob.style.left = v + "%";
+      valEl.textContent = v.toFixed(2) + "%";
+      onChange();
+    };
+    const fromEvent = e => {
+      const r = el.getBoundingClientRect();
+      set(Math.round(((e.clientX - r.left) / r.width) * 100));
+    };
+    el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); fromEvent(e); el.focus(); });
+    el.addEventListener("pointermove", e => { if (el.hasPointerCapture(e.pointerId)) fromEvent(e); });
+    el.addEventListener("keydown", e => {
+      const v = +el.dataset.value;
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+      if (step) { e.preventDefault(); set(v + step); }
+      if (e.key === "Home") { e.preventDefault(); set(1); }
+      if (e.key === "End") { e.preventDefault(); set(100); }
+    });
+    set(+el.dataset.value);
+    return () => +el.dataset.value / 100;
+  }
+
+  /* ---------- model ---------- */
+  function monthsBetween(a, b) {
+    const d0 = new Date(a), d1 = new Date(b);
+    if (isNaN(d0) || isNaN(d1) || d1 <= d0) return 1;
+    const days = (d1 - d0) / 86400000;
+    return Math.max(1, Math.round(days / 30.44));
+  }
+
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function fmtDate(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+    return m ? `${m[3]}-${MON[+m[2] - 1]}-${m[1]}` : "";
+  }
+
+  function compute() {
+    $("startText").textContent = fmtDate($("start").value);
+    $("endText").textContent = fmtDate($("end").value);
+    const revenue = Math.max(0, +$("revenue").value || 0);
+    const aov = Math.max(0, +$("aov").value || 0);
+    const leadRate = getLeadRate(), prospectRate = getProspectRate();
+    const customers = aov > 0 ? Math.ceil(revenue / aov) : 0;
+    const leads = Math.ceil(customers / leadRate);
+    const prospects = Math.ceil(leads / prospectRate);
+    const months = monthsBetween($("start").value, $("end").value);
+    return { customers, leads, prospects, months };
+  }
+
+  /* ---------- chart ---------- */
+  const svg = $("chart"), tip = $("tooltip");
+  const wrap = $("chartWrap");
+  const DESKTOP_G = { left: 51, right: 546, top: 46.7, bottom: 398.3 };
+  const mq = window.matchMedia("(max-width: 1233px)");
+  let G = DESKTOP_G;
+  function layoutChart() {
+    if (!mq.matches) { G = DESKTOP_G; svg.setAttribute("width", 580); svg.setAttribute("height", 466); return; }
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    svg.setAttribute("width", w); svg.setAttribute("height", h);
+    G = { left: 40, right: w - 22, top: 6, bottom: h - 26 };
+  }
+
+  function el(name, attrs, parent) {
+    const n = document.createElementNS(SVGNS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    parent && parent.appendChild(n);
+    return n;
+  }
+
+  function niceStep(max, count) {
+    const raw = max / count;
+    const pow = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    const n = raw / pow;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
+  }
+
+  function drawChart(m) {
+    layoutChart();
+    svg.innerHTML = "";
+    const n = m.months;
+    const rows = [];
+    for (let i = 1; i <= n; i++) {
+      rows.push({
+        month: i,
+        p: Math.round(m.prospects * i / n),
+        l: Math.round(m.leads * i / n),
+        c: Math.round(m.customers * i / n),
+        pr: m.prospects * i / n, lr: m.leads * i / n, cr: m.customers * i / n
+      });
+    }
+    const max = Math.max(1, m.prospects);
+    const W = G.right - G.left, H = G.bottom - G.top;
+    const x = v => G.left + (v / max) * W;
+    const band = H / n;
+    const yc = i => G.top + band * (i + 0.5);
+
+    const grid = el("g", { stroke: "rgba(255,255,255,0.1)", "stroke-width": 1, "shape-rendering": "crispEdges" }, svg);
+    const step = niceStep(max, mq.matches ? Math.max(2, Math.min(7, Math.floor(W / 72))) : 7);
+    const ticks = [];
+    for (let v = 0; v <= max + 1e-9; v += step) ticks.push(v);
+    ticks.forEach(v => el("line", { x1: x(v), x2: x(v), y1: G.top - 3, y2: G.bottom + 6 }, grid));
+    for (let i = 0; i < n; i++) el("line", { x1: G.left, x2: G.right + 1, y1: yc(i), y2: yc(i) }, grid);
+
+    const bars = el("g", {}, svg);
+    rows.forEach((r, i) => {
+      const cy = yc(i);
+      const g = el("g", { class: "bar" }, bars);
+      el("rect", { x: G.left, y: cy - band * 0.45, width: x(r.pr) - G.left, height: band * 0.9, fill: COLORS.p }, g);
+      el("rect", { x: G.left, y: cy - band * 0.4, width: x(r.lr) - G.left, height: band * 0.8, fill: COLORS.l }, g);
+      el("rect", { x: G.left, y: cy - band * 0.335, width: x(r.cr) - G.left, height: band * 0.67, fill: COLORS.c }, g);
+      const hit = el("rect", { x: G.left, y: cy - band / 2, width: W, height: band, fill: "transparent" }, g);
+      const show = () => {
+        tip.innerHTML = `${t.month} #${r.month}<br>${t.prospects}: ${r.p}<br>${t.leads}: ${r.l}<br>${t.customers}: ${r.c}`;
+        tip.classList.add("show");
+        const maxLeft = wrap.clientWidth - tip.offsetWidth - 2;
+        tip.style.left = Math.max(G.left + 8, Math.min(x(r.pr) / 2 + G.left / 2 + 7, maxLeft)) + "px";
+        tip.style.top = (cy - tip.offsetHeight / 2) + "px";
+      };
+      hit.addEventListener("mouseenter", show);
+      hit.addEventListener("mousemove", show);
+      hit.addEventListener("mouseleave", () => tip.classList.remove("show"));
+      hit.addEventListener("touchstart", show, { passive: true });
+    });
+
+    const axis = el("g", { "font-size": 9 }, svg);
+    // y ticks + labels
+    rows.forEach((r, i) => {
+      el("line", { x1: G.left - 6, x2: G.left - 1, y1: yc(i), y2: yc(i), stroke: "#c8ccd3", "stroke-width": 1, "shape-rendering": "crispEdges" }, axis);
+      const tx = el("text", { x: G.left - 10, y: yc(i) + 3, "text-anchor": "end" }, axis);
+      tx.textContent = r.month;
+    });
+    // x labels
+    ticks.forEach(v => {
+      el("line", { x1: x(v), x2: x(v), y1: G.bottom, y2: G.bottom + 6, stroke: "#c8ccd3", "stroke-width": 1, "shape-rendering": "crispEdges" }, axis);
+      const tx = el("text", { x: x(v), y: G.bottom + 17, "text-anchor": "middle" }, axis);
+      tx.textContent = `${+v.toFixed(2)} ${t.people}`;
+    });
+    const title = el("text", { x: 0, y: 0, "text-anchor": "middle", transform: `translate(${G.left - 17},${(G.top + G.bottom) / 2}) rotate(-90)` }, axis);
+    title.textContent = t.months;
+  }
+
+  /* ---------- stats ---------- */
+  function render() {
+    const m = compute();
+    const pct = v => (m.prospects ? Math.round((v / m.prospects) * 100) : 0);
+    $("valP").textContent = m.prospects.toLocaleString();
+    $("valL").textContent = m.leads.toLocaleString();
+    $("valC").textContent = m.customers.toLocaleString();
+    $("pctP").textContent = (m.prospects ? 100 : 0) + "%";
+    $("pctL").textContent = pct(m.leads) + "%";
+    $("pctC").textContent = pct(m.customers) + "%";
+    $("barP").style.width = (m.prospects ? 100 : 0) + "%";
+    $("barL").style.width = (m.prospects ? (m.leads / m.prospects) * 100 : 0) + "%";
+    $("barC").style.width = (m.prospects ? (m.customers / m.prospects) * 100 : 0) + "%";
+    drawChart(m);
+  }
+
+  function applyLanguage() {
+    t = i18n[$("language").value] || i18n.en;
+    const labels = document.querySelectorAll(".sidebar label");
+    ["language","currency","start","end","revenue","aov"].forEach((k, i) => labels[i].textContent = t[k]);
+    document.querySelector(".prospects .stat-name").textContent = t.prospects;
+    document.querySelector(".leads .stat-name").textContent = t.leads;
+    document.querySelector(".customers .stat-name").textContent = t.customers;
+    $("leadRateLbl").textContent = t.leadRate;
+    $("prospectRateLbl").textContent = t.prospectRate;
+    document.documentElement.lang = $("language").value;
+    render();
+  }
+
+  let ready = false;
+  const onSlide = () => ready && render();
+  const getLeadRate = makeSlider($("leadRate"), $("leadRateVal"), onSlide);
+  const getProspectRate = makeSlider($("prospectRate"), $("prospectRateVal"), onSlide);
+  ready = true;
+
+  ["revenue", "aov", "start", "end"].forEach(id => $(id).addEventListener("input", render));
+  $("currency").addEventListener("change", () => {
+    document.querySelectorAll(".cur").forEach(s => s.textContent = $("currency").value);
+  });
+  $("language").addEventListener("change", applyLanguage);
+
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 80); });
+  document.addEventListener("touchstart", e => { if (!svg.contains(e.target)) tip.classList.remove("show"); }, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>
