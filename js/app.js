@@ -46,31 +46,11 @@
     };
   }
 
-  /* Count a stat value up/down to its new number instead of jumping. */
-  const COUNT_MS = 450;
-  function animateValue(el, to) {
-    const from = +(el.dataset.current ?? (parseInt(el.textContent.replace(/\D/g, ""), 10) || 0));
-    el.dataset.current = to;
-    cancelAnimationFrame(+el.dataset.raf || 0);
-    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.textContent = to.toLocaleString();
-      return;
-    }
-    const t0 = performance.now();
-    const tick = now => {
-      const k = Math.min(1, (now - t0) / COUNT_MS);
-      const eased = 1 - Math.pow(1 - k, 3);
-      el.textContent = Math.round(from + (to - from) * eased).toLocaleString();
-      if (k < 1) el.dataset.raf = requestAnimationFrame(tick);
-    };
-    el.dataset.raf = requestAnimationFrame(tick);
-  }
-
   function renderStats(m) {
     const pct = v => (m.prospects ? Math.round((v / m.prospects) * 100) : 0);
-    animateValue($("valP"), m.prospects);
-    animateValue($("valL"), m.leads);
-    animateValue($("valC"), m.customers);
+    $("valP").textContent = m.prospects.toLocaleString();
+    $("valL").textContent = m.leads.toLocaleString();
+    $("valC").textContent = m.customers.toLocaleString();
     $("pctP").textContent = (m.prospects ? 100 : 0) + "%";
     $("pctL").textContent = pct(m.leads) + "%";
     $("pctC").textContent = pct(m.customers) + "%";
