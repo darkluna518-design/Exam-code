@@ -106,6 +106,11 @@ body {
   appearance: none;
 }
 .control:focus-within { border-color: #8c96a8; }
+.control.invalid { border-color: #d9555f; }
+.field-error {
+  position: absolute; left: 0; top: 100%; margin-top: 3px;
+  font-size: 12px; line-height: 14px; color: #f08a92;
+}
 .control.select { height: 46px; }
 .control.select select { font-size: 16px; padding: 0 40px 0 16px; cursor: pointer; }
 .control.select.flag select { padding-left: 44px; }

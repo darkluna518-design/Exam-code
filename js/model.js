@@ -12,6 +12,12 @@ window.LP = window.LP || {};
     return Math.max(1, Math.round(days / 30.44));
   };
 
+  /* True when both dates are set and the campaign ends after it starts. */
+  LP.isValidRange = function (a, b) {
+    const d0 = new Date(a), d1 = new Date(b);
+    return !isNaN(d0) && !isNaN(d1) && d1 > d0;
+  };
+
   /* yyyy-mm-dd -> dd-Mon-yyyy */
   LP.fmtDate = function (v) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
