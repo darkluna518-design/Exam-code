@@ -1,0 +1,69 @@
+/* Wires the form, sliders, stat cards and chart together. */
+(() => {
+  const $ = id => document.getElementById(id);
+  let t = LP.i18n.en;
+
+  const chart = LP.createChart({ svg: $("chart"), tip: $("tooltip"), wrap: $("chartWrap") });
+
+  function readInputs() {
+    return {
+      revenue: +$("revenue").value,
+      aov: +$("aov").value,
+      leadRate: getLeadRate(),
+      prospectRate: getProspectRate(),
+      start: $("start").value,
+      end: $("end").value
+    };
+  }
+
+  function renderStats(m) {
+    const pct = v => (m.prospects ? Math.round((v / m.prospects) * 100) : 0);
+    $("valP").textContent = m.prospects.toLocaleString();
+    $("valL").textContent = m.leads.toLocaleString();
+    $("valC").textContent = m.customers.toLocaleString();
+    $("pctP").textContent = (m.prospects ? 100 : 0) + "%";
+    $("pctL").textContent = pct(m.leads) + "%";
+    $("pctC").textContent = pct(m.customers) + "%";
+    $("barP").style.width = (m.prospects ? 100 : 0) + "%";
+    $("barL").style.width = (m.prospects ? (m.leads / m.prospects) * 100 : 0) + "%";
+    $("barC").style.width = (m.prospects ? (m.customers / m.prospects) * 100 : 0) + "%";
+  }
+
+  function render() {
+    $("startText").textContent = LP.fmtDate($("start").value);
+    $("endText").textContent = LP.fmtDate($("end").value);
+    const m = LP.funnel(readInputs());
+    renderStats(m);
+    chart.draw(m, t);
+  }
+
+  function applyLanguage() {
+    t = LP.i18n[$("language").value] || LP.i18n.en;
+    const labels = document.querySelectorAll(".sidebar label");
+    ["language", "currency", "start", "end", "revenue", "aov"].forEach((k, i) => labels[i].textContent = t[k]);
+    document.querySelector(".prospects .stat-name").textContent = t.prospects;
+    document.querySelector(".leads .stat-name").textContent = t.leads;
+    document.querySelector(".customers .stat-name").textContent = t.customers;
+    $("leadRateLbl").textContent = t.leadRate;
+    $("prospectRateLbl").textContent = t.prospectRate;
+    document.documentElement.lang = $("language").value;
+    render();
+  }
+
+  let ready = false;
+  const onSlide = () => ready && render();
+  const getLeadRate = LP.makeSlider($("leadRate"), $("leadRateVal"), onSlide);
+  const getProspectRate = LP.makeSlider($("prospectRate"), $("prospectRateVal"), onSlide);
+  ready = true;
+
+  ["revenue", "aov", "start", "end"].forEach(id => $(id).addEventListener("input", render));
+  $("currency").addEventListener("change", () => {
+    document.querySelectorAll(".cur").forEach(s => s.textContent = $("currency").value);
+  });
+  $("language").addEventListener("change", applyLanguage);
+
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 80); });
+
+  render();
+})();
